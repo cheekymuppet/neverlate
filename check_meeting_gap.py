@@ -57,7 +57,10 @@ def parse_gws_stdout(stdout: str) -> Any:
     text = "\n".join(lines).strip()
     if not text:
         raise RuntimeError("empty gws output")
-    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+    # gws/Calendar sometimes emits raw control chars inside JSON string values
+    # (e.g. unescaped newlines in descriptions). Strip all of them — JSON does
+    # not need whitespace between tokens to parse.
+    text = re.sub(r"[\x00-\x1f]", " ", text)
     return json.loads(text)
 
 
@@ -181,6 +184,12 @@ def fetch_events(now: datetime, tz: ZoneInfo) -> list[dict[str, Any]]:
                     "singleEvents": True,
                     "orderBy": "startTime",
                     "maxResults": 100,
+                    # Omit description/attachments — they often contain bad chars we don't need
+                    "fields": (
+                        "items(id,summary,status,eventType,transparency,start,end,"
+                        "attendees(self,responseStatus),organizer,creator,"
+                        "conferenceData,hangoutLink,htmlLink),nextPageToken"
+                    ),
                 }
             ),
         ]
