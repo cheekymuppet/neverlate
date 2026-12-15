@@ -4,6 +4,8 @@ macOS helper that pops up a dialog when a Google Calendar meeting is starting an
 
 It checks your calendar every 5 minutes (`:00`, `:05`, … `:55`) via the [`gws`](https://github.com/googleworkspace/cli) Google Workspace CLI and shows a modal alert (with sound) when the rules below match.
 
+![Example meeting popup](docs/popup-example.png)
+
 ## Why it exists
 
 Back-to-back meetings are hard to miss. What you *do* miss is the meeting after a stretch of focus time — or the overlapping one that means you should switch. This tool alerts for those cases (default) and can optionally alert for every real meeting.
