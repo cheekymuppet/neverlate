@@ -1,6 +1,6 @@
-# Install guide (no Cursor needed)
+# NeverLate — install guide (no Cursor needed)
 
-This Mac helper checks **your** Google Calendar every 5 minutes and can pop up a dialog (with a sound) when a meeting starts.
+NeverLate checks **your** Google Calendar every 5 minutes and can pop up a dialog (with a sound) when a meeting starts.
 
 **Default mode (`gaps`):** alert if you had **more than 5 minutes free** before it, or if it **overlaps** another real meeting.
 
@@ -15,13 +15,13 @@ Expect **15–25 minutes** the first time (mostly Google sign-in).
 ## 1. Get the project
 
 ```bash
-git clone https://github.com/<owner>/meeting-gap-alert.git
-cd meeting-gap-alert
+git clone https://github.com/<owner>/neverlate.git
+cd neverlate
 ```
 
 (Use the clone URL from this repository’s green **Code** button.)
 
-Or download the ZIP from GitHub (**Code → Download ZIP**), unzip it, and put the folder somewhere **permanent**, for example `~/Tools/meeting-gap-alert`.
+Or download the ZIP from GitHub (**Code → Download ZIP**), unzip it, and put the folder somewhere **permanent**, for example `~/Tools/neverlate`.
 
 Don’t leave it only in Downloads if you empty that folder often — the background job points at this path.
 
@@ -32,7 +32,7 @@ Don’t leave it only in Downloads if you empty that folder often — the backgr
 Press `Cmd + Space`, type **Terminal**, press Enter, then:
 
 ```bash
-cd ~/Tools/meeting-gap-alert   # or your clone path
+cd ~/Tools/neverlate   # or your clone path
 ```
 
 ---
@@ -120,10 +120,10 @@ gws calendar +agenda --today --format table
 
 ---
 
-## 6. Install the popup agent
+## 6. Install NeverLate
 
 ```bash
-chmod +x install.sh uninstall.sh check_meeting_gap.py
+chmod +x install.sh uninstall.sh neverlate.py
 ./install.sh                 # mode=gaps (default)
 # ./install.sh --mode all    # every non-blocker meeting
 ```
@@ -131,14 +131,14 @@ chmod +x install.sh uninstall.sh check_meeting_gap.py
 Switch later without reinstalling:
 
 ```bash
-python3 check_meeting_gap.py --set-mode gaps
-python3 check_meeting_gap.py --set-mode all
+python3 neverlate.py --set-mode gaps
+python3 neverlate.py --set-mode all
 ```
 
 ### Test
 
 ```bash
-python3 check_meeting_gap.py --force-popup
+python3 neverlate.py --force-popup
 ```
 
 ---
@@ -146,10 +146,10 @@ python3 check_meeting_gap.py --force-popup
 ## 7. Confirm it’s running
 
 ```bash
-launchctl list | grep meeting-gap
+launchctl list | grep neverlate
 ```
 
-You want `com.meeting-gap-alert`. Middle column `0` means the last run succeeded.
+You want `com.neverlate`. Middle column `0` means the last run succeeded.
 
 ---
 
@@ -185,7 +185,7 @@ You want `com.meeting-gap-alert`. Middle column `0` means the last run succeeded
 | Access blocked / app not verified | Add yourself as OAuth **Test user**, retry login, click **Continue** |
 | Wrong path / can’t open script | `cd` into the real project folder |
 | Moved the folder | Run `./install.sh` again from the new location |
-| No popup for a meeting | Check RSVP; run `python3 check_meeting_gap.py --list` |
+| No popup for a meeting | Check RSVP; run `python3 neverlate.py --list` |
 
 ---
 

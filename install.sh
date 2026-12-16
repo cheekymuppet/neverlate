@@ -1,12 +1,14 @@
 #!/bin/zsh
-# Install the meeting-gap popup LaunchAgent for the current Mac user.
+# Install the NeverLate LaunchAgent for the current Mac user.
 # Usage: ./install.sh [--mode gaps|all]
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-LABEL="com.meeting-gap-alert"
+LABEL="com.neverlate"
+OLD_LABELS=("com.meeting-gap-alert")
 PLIST_DST="$HOME/Library/LaunchAgents/$LABEL.plist"
 MODE="gaps"
+SCRIPT="$DIR/neverlate.py"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -30,7 +32,7 @@ if [[ "$MODE" != "gaps" && "$MODE" != "all" ]]; then
   exit 1
 fi
 
-chmod +x "$DIR/check_meeting_gap.py" "$DIR/install.sh" "$DIR/uninstall.sh" 2>/dev/null || true
+chmod +x "$SCRIPT" "$DIR/install.sh" "$DIR/uninstall.sh" 2>/dev/null || true
 
 # Prefer Homebrew Python when present; otherwise whatever `python3` is.
 if [[ -x /opt/homebrew/bin/python3 ]]; then
@@ -55,9 +57,9 @@ fi
 
 echo "Using Python: $PYTHON"
 echo "Setting mode=$MODE"
-"$PYTHON" "$DIR/check_meeting_gap.py" --set-mode "$MODE"
+"$PYTHON" "$SCRIPT" --set-mode "$MODE"
 echo "Checking calendar access..."
-"$PYTHON" "$DIR/check_meeting_gap.py" --list
+"$PYTHON" "$SCRIPT" --list
 
 # Generate a per-user plist (paths differ per laptop)
 mkdir -p "$HOME/Library/LaunchAgents"
@@ -71,7 +73,7 @@ cat > "$PLIST_DST" <<EOF
 	<key>ProgramArguments</key>
 	<array>
 		<string>${PYTHON}</string>
-		<string>${DIR}/check_meeting_gap.py</string>
+		<string>${SCRIPT}</string>
 	</array>
 	<key>StartCalendarInterval</key>
 	<array>
@@ -109,6 +111,13 @@ EOF
 
 UID_NUM="$(id -u)"
 
+# Remove legacy LaunchAgent label if present
+for OLD in "${OLD_LABELS[@]}"; do
+  launchctl bootout "gui/${UID_NUM}/${OLD}" 2>/dev/null || true
+  launchctl unload "$HOME/Library/LaunchAgents/${OLD}.plist" 2>/dev/null || true
+  rm -f "$HOME/Library/LaunchAgents/${OLD}.plist"
+done
+
 # Reload this agent
 launchctl bootout "gui/${UID_NUM}/${LABEL}" 2>/dev/null || true
 launchctl unload "$PLIST_DST" 2>/dev/null || true
@@ -121,16 +130,16 @@ else
 fi
 
 echo
-echo "Installed (mode=$MODE). Checks Google Calendar every 5 minutes (:00, :05, … :55)."
+echo "NeverLate installed (mode=$MODE). Checks Google Calendar every 5 minutes (:00, :05, … :55)."
 echo "Status:"
-launchctl list | grep meeting-gap || true
+launchctl list | grep neverlate || true
 echo
 echo "Switch mode later without reinstalling:"
-echo "  $PYTHON $DIR/check_meeting_gap.py --set-mode gaps   # free-time / overlap only"
-echo "  $PYTHON $DIR/check_meeting_gap.py --set-mode all    # every non-blocker meeting"
+echo "  $PYTHON $SCRIPT --set-mode gaps   # free-time / overlap only"
+echo "  $PYTHON $SCRIPT --set-mode all    # every non-blocker meeting"
 echo
 echo "Test popup:"
-echo "  $PYTHON $DIR/check_meeting_gap.py --force-popup"
+echo "  $PYTHON $SCRIPT --force-popup"
 echo
 echo "Uninstall:"
 echo "  $DIR/uninstall.sh"

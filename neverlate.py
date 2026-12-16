@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alert at the start of accepted Google Calendar meetings that have a >5 min gap before them."""
+"""NeverLate — popup alerts for Google Calendar meetings after a gap or when overlapping."""
 
 from __future__ import annotations
 
@@ -283,13 +283,13 @@ def due_now(meeting: dict[str, Any], now: datetime) -> bool:
 def show_popup(meeting: dict[str, Any], dry_run: bool) -> None:
     reason = meeting.get("reason") or "gap"
     if reason == "overlap":
-        title = "Overlapping meeting — switch?"
+        title = "NeverLate — switch?"
         hint = "This overlaps another meeting you're in."
     elif reason == "meeting":
-        title = "Meeting starting now"
+        title = "NeverLate"
         hint = "A meeting on your calendar is starting."
     else:
-        title = "Meeting starting now"
+        title = "NeverLate"
         hint = "You had free time before this — don't miss it."
 
     summary = meeting["summary"]
